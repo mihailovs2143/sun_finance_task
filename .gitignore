@@ -1,0 +1,18 @@
+# Storage
+storage/logs/*.log
+
+# Dependencies
+vendor/
+
+# Environment
+.env
+
+# PHPUnit
+.phpunit.result.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

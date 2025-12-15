@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sunfinance_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./storage/logs:/var/www/storage/logs
+    networks:
+      - sunfinance-network
+    depends_on:
+      - db
+
+  nginx:
+    image: nginx:alpine
+    container_name: sunfinance_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - sunfinance-network
+    depends_on:
+      - app
+
+  db:
+    image: postgres:14-alpine
+    container_name: sunfinance_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sunfinance
+      POSTGRES_USER: sunfinance
+      POSTGRES_PASSWORD: sunfinance123
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - sunfinance-network
+
+networks:
+  sunfinance-network:
+    driver: bridge
+
+volumes:
+  pgdata:
+    driver: local
